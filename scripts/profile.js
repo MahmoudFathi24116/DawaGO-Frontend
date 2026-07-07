@@ -1,3 +1,5 @@
+import { showToast } from "./toast.js";
+
 (function checkAuth() {
     if (!localStorage.getItem('userToken')) {
         window.location.href = "../index.html";
@@ -165,7 +167,7 @@ function getCurrentLocation() {
             marker.setLatLng([latitude, longitude]);
             updateCoordsInputs(latitude, longitude);
         }, () => {
-            alert("تعذر الوصول لموقعك الحالي، يرجى تحديده يدويًا على الخريطة.");
+            showToast("تعذر الوصول لموقعك الحالي، يرجى تحديده يدويًا على الخريطة.", "warning");
         });
     }
 }
@@ -195,7 +197,7 @@ async function handleProfileUpdate(e) {
     const egyptianPhoneRegex = /^01[0125][0-9]{8}$/;
 
     if (!egyptianPhoneRegex.test(phoneValue)) {
-        alert('⚠️ عذراً، يجب إدخال رقم موبايل مصري صحيح ومكون من 11 رقم (مثل: 01012345678)');
+        showToast('⚠️ عذراً، يجب إدخال رقم موبايل مصري صحيح ومكون من 11 رقم (مثل: 01012345678)' , "warning");
         return; 
     }
     // ----------------------------------------
@@ -235,13 +237,13 @@ async function handleProfileUpdate(e) {
 
         const result = await response.json();
         if (result.status === 'success') {
-            alert("✅ تم حفظ التعديلات بنجاح!");
+            showToast("✅ تم حفظ التعديلات بنجاح!" , "success");
             location.reload();
         } else {
-            alert("⚠️ فشل التحديث: " + result.message);
+            showToast("⚠️ فشل التحديث: " + result.message, "warning");
         }
     } catch (error) {
-        alert("❌ حدث خطأ في الاتصال بالسيرفر.");
+        showToast("❌ حدث خطأ في الاتصال بالسيرفر.", 'error');
     }
 }
 

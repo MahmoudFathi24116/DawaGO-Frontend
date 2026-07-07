@@ -1,3 +1,5 @@
+import { showToast } from "./toast.js";
+
 // التحقق من هوية المريض
 (function protectPatientRoute() {
     const token = localStorage.getItem('userToken');
@@ -204,10 +206,10 @@ async function cancelBooking(id) {
         });
         const result = await res.json();
         if (result.status === 'success') {
-            alert("تم الإلغاء بنجاح");
+            showToast("تم الإلغاء بنجاح" , 'success');
             loadPatientDashboard(); // إعادة تحميل البيانات
         }
-    } catch (e) { alert("فشل الإلغاء"); }
+    } catch (e) { showToast("فشل الإلغاء" , "error"); }
 }
 
 function checkEmptyTabs() {
@@ -223,3 +225,10 @@ function checkEmptyTabs() {
         }
     });
 }
+
+// ==========================================
+// ربط دوال لوحة تحكم المريض بالنطاق العام (Global Scope)
+// ==========================================
+window.openTab = openTab;
+window.loadPatientDashboard = loadPatientDashboard;
+window.cancelBooking = cancelBooking;

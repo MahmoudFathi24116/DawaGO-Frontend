@@ -1,3 +1,4 @@
+import { showToast } from "./toast.js";
 // نظام التبديل للوضع الليلي وحفظ الحالة في المتصفح
 const themeToggle = document.getElementById('theme-toggle');
 const body = document.body;
@@ -11,14 +12,15 @@ themeToggle.addEventListener('click', () => {
     } else {
         icon.className = 'fa-regular fa-lightbulb';
         localStorage.setItem('theme', 'light');
-        }
-        });
+    }
+});
 
-    if(localStorage.getItem('theme') === 'dark') {
-        body.classList.add('dark-mode');
-            themeToggle.querySelector('i').className = 'fa-solid fa-lightbulb';
-        }
-        
+if(localStorage.getItem('theme') === 'dark') {
+    body.classList.add('dark-mode');
+    themeToggle.querySelector('i').className = 'fa-solid fa-lightbulb';
+}
+
+
 document.addEventListener('DOMContentLoaded', () => {
     const mobileBtn = document.getElementById('mobile-menu-btn');
     const navMenu = document.getElementById('nav-menu');
@@ -79,15 +81,17 @@ document.addEventListener('DOMContentLoaded', () => {
                 localStorage.setItem('userToken', result.session);
                 localStorage.setItem('userId', result.user);
 
-                alert('تم تسجيل الدخول بنجاح!');
                 // التوجه للرئيسية
-                window.location.href = '../index.html';
+                showToast('تم تسجيل الدخول بنجاح!', 'success', 1500)
+                setTimeout(
+                ()=>{window.location.href = '../index.html'}
+                ,1500)
             } else {
-                alert('خطأ: ' + result.message);
+                showToast('خطأ: ' + result.message,'error', 5000);
             }
         } catch (error) {
             console.error('Error:', error);
-            alert('حدث خطأ في الاتصال بالسيرفر');
+            showToast("فشل الاتصال بالسيرفر",'error', 5000);
         } finally {
             const submitBtn = loginForm.querySelector('button[type="submit"]');
             submitBtn.disabled = false;

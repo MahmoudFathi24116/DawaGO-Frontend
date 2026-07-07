@@ -6,6 +6,10 @@
     --text-main: #2c3e50;
     --white: #ffffff;
     --shadow: 0 10px 30px rgba(0,0,0,0.08);
+    --toast-success: #2ecc71;
+    --toast-warning: #f1c40f;
+    --toast-error: #e74c3c;
+    --toast-text: #ffffff; 
 }
 
 .dark-mode {
@@ -13,6 +17,10 @@
     --text-main: #e0e0e0;
     --white: #1e1e1e;
     --shadow: 0 10px 30px rgba(0,0,0,0.5);
+    --toast-success: #27ae60;
+    --toast-warning: #d35400;
+    --toast-error: #c0392b;
+    --toast-text: #e0e0e0;
 }
 
 /* =========================================
@@ -350,8 +358,8 @@ header { background: var(--white); padding: 15px 5%; box-shadow: var(--shadow); 
 
 .btn-action { padding: 6px 15px; border: none; border-radius: 8px; cursor: pointer; font-size: 0.85rem; }
 .accept { background: var(--primary); color: white; }
-.reject { background: #e74c3c; color: white; }
-.done { background: var(--accent); color: white; }
+.reject { background: var(--toast-error); color: white; }
+.done { background: var(--primary); color: white; }
 
 .status-new { border-right: 4px solid rgb(198, 0, 0); }
 .status-accepted { border-right: 4px solid var(--dark-green); }
@@ -480,6 +488,72 @@ header { background: var(--white); padding: 15px 5%; box-shadow: var(--shadow); 
 /* استخدام كلاسات الأزرار الجاهزة في ملفك */
 .modal-footer .btn-confirm { background: var(--primary); color: white; border: none; padding: 10px 20px; border-radius: 8px; cursor: pointer; flex: 2; font-weight: bold; }
 .modal-footer .btn-cancel { background: #eee; color: var(--text-main); border: none; padding: 10px 20px; border-radius: 8px; cursor: pointer; flex: 1; }
+
+/* حاوية التوستات */
+#toast-container {
+    position: fixed;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+/* التصميم الأساسي للتوست المعتمد على المتغيرات */
+.custom-toast {
+    background-color: var(--white); /* خلفية التوست تتبع ثيم الصفحة */
+    color: var(--text-main);       /* لون النص الافتراضي يتبع ثيم الصفحة */
+    padding: 14px 22px;
+    border-radius: 8px;
+    box-shadow: var(--shadow);     /* الظل يتغير حسب الوضع مظلم أو فاتح */
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    min-width: 280px;
+    font-family: sans-serif;
+    border-right: 5px solid transparent; /* شريط جانبي ملون */
+    animation: fadeIn 0.3s ease-in-out;
+}
+
+/* تخصيص الألوان بناءً على النوع (خلفية ملونة كاملة أو شريط جانبي حسب رغبتك)
+   هنا جعلنا الخلفية تتلون بلون الحالة والنص باللون المخصص له */
+.custom-toast.success { 
+    background-color: var(--toast-success); 
+    color: var(--toast-text);
+}
+.custom-toast.warning { 
+    background-color: var(--toast-warning); 
+    color: var(--toast-text);
+}
+.custom-toast.error { 
+    background-color: var(--toast-error); 
+    color: var(--toast-text);
+}
+
+/* زرار الإغلاق ليناسب الألوان الجديدة */
+.toast-close-btn {
+    background: none;
+    border: none;
+    color: inherit; /* يأخذ نفس لون النص الخاص بالتوست */
+    font-size: 18px;
+    cursor: pointer;
+    padding: 0;
+    line-height: 1;
+    opacity: 0.7;
+    transition: opacity 0.2s;
+}
+
+.toast-close-btn:hover {
+    opacity: 1;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
 
 .search-box-mini {
     flex: 1;

@@ -1,3 +1,4 @@
+import { showToast } from "./toast.js";
 // ==========================================
 // 1. المتغيرات العامة ونظام تبديل نوع الحساب
 // ==========================================
@@ -120,7 +121,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (locationBtn) {
         locationBtn.addEventListener('click', function() {
             if (!navigator.geolocation) {
-                alert("متصفحك لا يدعم تحديد الموقع.");
+                showToast("متصفحك لا يدعم تحديد الموقع.", 'warning');
                 return;
             }
 
@@ -143,7 +144,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     setTimeout(() => { locationBtn.innerHTML = originalText; }, 2000);
                 }, 
                 function(error) {
-                    alert("تعذر جلب موقعك (تأكد من إعطاء صلاحية الـ GPS للمتصفح). يمكنك تحديد موقعك يدوياً بسحب العلامة على الخريطة.");
+                    showToast("تعذر جلب موقعك (تأكد من إعطاء صلاحية الـ GPS للمتصفح). يمكنك تحديد موقعك يدوياً بسحب العلامة على الخريطة.", "warning");
                     locationBtn.innerHTML = originalText;
                 },
                 { enableHighAccuracy: true }
@@ -174,12 +175,12 @@ document.addEventListener('DOMContentLoaded', () => {
             // نظام التحقق من رقم الموبايل المصري
             const egyptianPhoneRegex = /^01[0125][0-9]{8}$/;
             if (!egyptianPhoneRegex.test(formData.phone)) {
-                alert('عذراً، يجب إدخال رقم موبايل مصري صحيح ومكون من 11 رقم (مثل: 01012345678)');
+                showToast('عذراً، يجب إدخال رقم موبايل مصري صحيح ومكون من 11 رقم (مثل: 01012345678)', "warning");
                 document.getElementById('phone-in').focus();
                 return; 
             }
             if (formData.password !== formData.password_confirm) {
-                alert('كلمتا المرور غير متطابقتين');
+                showToast('كلمتا المرور غير متطابقتين', "warning");
                 document.getElementById('user-pass-confirm-in').focus();
                 return;
             }
@@ -192,22 +193,22 @@ document.addEventListener('DOMContentLoaded', () => {
                 const gmapUrl = document.getElementById('gmap-url');
 
                 if (!pharmacyName.value.trim()) {
-                    alert('برجاء إدخال اسم الصيدلية');
+                    showToast('برجاء إدخال اسم الصيدلية' , 'warning');
                     pharmacyName.focus();
                     return;
                 }
                 if (!governorate.value) {
-                    alert('برجاء اختيار المحافظة');
+                    showToast('برجاء اختيار المحافظة', 'warning');
                     governorate.focus();
                     return;
                 }
                 if (!cityCenter.value.trim()) {
-                    alert('برجاء إدخال المركز أو المدينة');
+                    showToast('برجاء إدخال المركز أو المدينة', 'warning');
                     cityCenter.focus();
                     return;
                 }
                 if (!districtVillage.value.trim()) {
-                    alert('برجاء إدخال الحي أو القرية أو اسم الشارع');
+                    showToast('برجاء إدخال الحي أو القرية أو اسم الشارع', 'warning');
                     districtVillage.focus();
                     return;
                 }
@@ -237,14 +238,14 @@ document.addEventListener('DOMContentLoaded', () => {
                 const result = await response.json();
 
                 if (response.ok) {
-                    alert('تم التسجيل بنجاح! برجاء مراجعة بريدك الإلكتروني لتفعيل الحساب.');
+                    showToast('تم التسجيل بنجاح! برجاء مراجعة بريدك الإلكتروني لتفعيل الحساب.', "success");
                 } else {
-                    alert('خطأ: ' + result.message);
+                    showToast('خطأ: ' + result.message, "error");
                 }
 
             } catch (error) {
                 console.error('Error:', error);
-                alert('حدث خطأ في الاتصال بالسيرفر');
+                showToast('حدث خطأ في الاتصال بالسيرفر', "error");
             } finally {
                 const signupBtn = document.getElementById('signup-btn');
                 if (signupBtn) {

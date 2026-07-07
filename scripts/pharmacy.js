@@ -1,3 +1,5 @@
+import { showToast } from "./toast.js";
+
 //التحقق من هوية الصيدلي
 (function protectPharmacyRoute() {
     const token = localStorage.getItem('userToken');
@@ -185,13 +187,13 @@ expiryInput.addEventListener('blur', function (e) {
         if (isExpired) {
             e.target.value = '';
             e.target.style.borderColor = "red";
-            alert("⚠️ خطأ في الصلاحية: التاريخ المدخل ماضي أو ينتهي هذا الشهر.");
+            showToast("⚠️ خطأ في الصلاحية: التاريخ المدخل ماضي أو ينتهي هذا الشهر.", "warning");
         } else {
             e.target.style.borderColor = "var(--border-color)"; 
         }
     } else if (value.length > 0 && value.length < 5) {
         e.target.value = '';
-        alert("⚠️ يرجى إدخال التاريخ كاملاً بصيغة MM/YY");
+        showToast("⚠️ يرجى إدخال التاريخ كاملاً بصيغة MM/YY" , "warning");
     }
 });
 
@@ -374,14 +376,14 @@ async function handleEditSubmit(e) {
         const result = await response.json();
         
         if (result.status === 'success') {
-            alert("✅ " + result.message);
+            showToast("✅ " + result.message , 'success');
             closeEditModal();
             loadPharmacyInventory(); // إعادة تحميل الجدول ليعكس التغييرات أو الحذف
         } else {
-            alert("❌ خطأ: " + result.message);
+            showToast("❌ خطأ: " + result.message, 'error');
         }
     } catch (error) {
-        alert("⚠️ فشل الاتصال بالسيرفر");
+        showToast("⚠️ فشل الاتصال بالسيرفر", 'error');
     } finally {
         submitBtn.disabled = false;
         submitBtn.innerText = "حفظ التعديلات";
@@ -480,7 +482,7 @@ async function handleInventorySubmit(event) {
         
     const result = await response.json();
     if (result.status === 'exists') {
-        alert("⚠️ " + result.message);
+        showToast("⚠️ " + result.message , 'warning');
         // توجيه المستخدم لأسفل الصفحة عند جدول المخزون
         document.getElementById('inventory-search').scrollIntoView({ behavior: 'smooth' });
         document.getElementById('inventory-search').focus();
@@ -489,14 +491,14 @@ async function handleInventorySubmit(event) {
         // تفعيل فلتر البحث يدوياً
         document.getElementById('inventory-search').dispatchEvent(new Event('input'));
     } else if (result.status === 'success') {
-        alert("✅ تم إضافة الصنف الجديد بنجاح!");
+        showToast("✅ تم إضافة الصنف الجديد بنجاح!" , "success");
         loadPharmacyInventory();
         form.reset();
     } else {
-                alert("❌ خطأ: " + result.message);
+                showToast("❌ خطأ: " + result.message, "error");
             }
     } catch (error) {
-        alert("⚠️ فشل الاتصال بالسيرفر");
+        showToast("⚠️ فشل الاتصال بالسيرفر", "error");
     } finally {
         submitBtn.disabled = false;
         submitBtn.innerText = 'تحديث المخزون لدى الصيدلية';
@@ -605,7 +607,7 @@ function renderOrdersTable() {
                     <td>${order.reserved_quantity}</td>
                     <td class="code">#${order.booking_code}</td>
                     <td class="timer-normal">${timeText}</td>
-                    <td><button class="btn-action done" onclick="completeOrder('${order.booking_id}')">تم الاستلام</button></td>
+                    <td><button class="btn-action done" onclick="completeOrder('${order.booking_id}')">تسليم</button></td>
                     </tr>`;
                 } 
                 else if (order.status === 'waiting') {
@@ -648,16 +650,16 @@ async function respondToBooking(bookingId, action) {
 
         if (response.ok) {
             // إظهار الرسالة التي حددها السيرفر (سواء تأكيد أو انتظار)
-            alert(result.message);
+            showToast(result.message , 'success');
             
             // تحديث القائمة
             if (typeof loadPharmacyOrders === 'function') loadPharmacyOrders();
         } else {
-            alert("خطأ: " + result.message);
+            showToast("خطأ: " + result.message , 'error');
         }
     } catch (error) {
         console.error("Error:", error);
-        alert("حدث خطأ في الاتصال بالسيرفر");
+        showToast("حدث خطأ في الاتصال بالسيرفر" , 'error');
     }
 }
 
@@ -679,7 +681,7 @@ async function completeOrder(bookingId) {
         const result = await response.json();
 
         if (response.ok && result.status === "success") {
-            alert("✅ تم تسجيل عملية الاستلام وتحديث المخزن بنجاح.");
+            showToast("✅ تم تسجيل عملية الاستلام وتحديث المخزن بنجاح." , 'success');
             
             // 3. تحديث الواجهة (إعادة تحميل الطلبات أو حذف السطر من الجدول)
             if (typeof loadPharmacyOrders === 'function') {
@@ -688,10 +690,22 @@ async function completeOrder(bookingId) {
                 location.reload(); // حل احتياطي
             }
         } else {
-            alert("❌ خطأ: " + (result.message || "تعذر إتمام العملية"));
+            showToast("❌ خطأ: " + (result.message || "تعذر إتمام العملية"), 'error');
         }
     } catch (error) {
         console.error("Error completing order:", error);
-        alert("حدث خطأ أثناء الاتصال بالسيرفر.");
+        showToast("حدث خطأ أثناء الاتصال بالسيرفر.", 'error');
     }
 }
+
+// ==========================================
+// ربط دوال لوحة تحكم الصيدلي بالنطاق العام (Global Scope)
+// ==========================================
+window.openTab = openTab;
+window.openTab2 = openTab2;
+window.loadPharmacyInventory = loadPharmacyInventory;
+window.prepareEditModal = prepareEditModal;
+window.closeEditModal = closeEditModal;
+window.loadPharmacyOrders = loadPharmacyOrders;
+window.completeOrder = completeOrder;
+window.loadSalesHistory = loadSalesHistory;

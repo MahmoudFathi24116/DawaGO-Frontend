@@ -1,3 +1,5 @@
+import { showToast } from "./toast";
+
 // التحقق من هوية المريض
 (function protectPatientRoute() {
     const token = localStorage.getItem('userToken');
@@ -285,7 +287,7 @@ async function confirmBookingSubmit() {
     const unit = document.getElementById('unitType').value;
     const btn = document.getElementById('confirmBookingBtn');
 
-    if (!qty || qty < 1) return alert("يرجى إدخال كمية صحيحة");
+    if (!qty || qty < 1) return showToast("يرجى إدخال كمية صحيحة" , 'warning');
 
     btn.disabled = true;
     btn.innerText = "جاري الإرسال...";
@@ -305,17 +307,24 @@ async function confirmBookingSubmit() {
 
         const result = await response.json();
         if (result.status === 'success') {
-            alert("✅ تم إرسال الطلب بنجاح! تابع حالة الطلب من لوحة التحكم.");
+            showToast("✅ تم إرسال الطلب بنجاح! تابع حالة الطلب من لوحة التحكم.", 'success');
             closeBookingModal();
             // تحديث البحث
             performSearch(document.getElementById('searchInput').value);
         } else {
-            alert("❌ خطأ: " + result.message);
+            showToast("❌ خطأ: " + result.message, 'error');
         }
     } catch (error) {
-        alert("⚠️ خطأ في الاتصال بالسيرفر");
+        showToast("⚠️ خطأ في الاتصال بالسيرفر", 'error');
     } finally {
         btn.disabled = false;
         btn.innerText = "تأكيد الحجز";
     }
 }
+
+// ==========================================
+// ربط دوال صفحة بحث المريض بالنطاق العام (Global Scope)
+// ==========================================
+window.performSearch = performSearch;
+window.closeBookingModal = closeBookingModal;
+window.confirmBookingSubmit = confirmBookingSubmit;
