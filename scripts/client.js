@@ -328,3 +328,4 @@ async function confirmBookingSubmit() {
 window.performSearch = performSearch;
 window.closeBookingModal = closeBookingModal;
 window.confirmBookingSubmit = confirmBookingSubmit;
+window.initiateBooking = initiateBooking;
