@@ -708,4 +708,5 @@ window.prepareEditModal = prepareEditModal;
 window.closeEditModal = closeEditModal;
 window.loadPharmacyOrders = loadPharmacyOrders;
 window.completeOrder = completeOrder;
+window.respondToBooking = respondToBooking;
 window.loadSalesHistory = loadSalesHistory;
